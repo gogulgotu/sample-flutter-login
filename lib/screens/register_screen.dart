@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
+import '../services/auth_service.dart';
 import 'dart:ui';
 
 class RegisterScreen extends StatefulWidget {
@@ -13,6 +14,9 @@ class RegisterScreen extends StatefulWidget {
 class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
   void initState() {
@@ -25,6 +29,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   @override
   void dispose() {
     _controller.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -95,30 +102,45 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   ),
                             ),
                             const SizedBox(height: 32),
-                            const TextField(
-                              decoration: InputDecoration(
+                            TextField(
+                              controller: _nameController,
+                              decoration: const InputDecoration(
                                 hintText: "Full Name",
                                 prefixIcon: Icon(Icons.person_outline, color: Colors.white70),
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const TextField(
-                              decoration: InputDecoration(
+                            TextField(
+                              controller: _emailController,
+                              decoration: const InputDecoration(
                                 hintText: "Email",
                                 prefixIcon: Icon(Icons.email_outlined, color: Colors.white70),
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const TextField(
+                            TextField(
+                              controller: _passwordController,
                               obscureText: true,
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 hintText: "Password",
                                 prefixIcon: Icon(Icons.lock_outline, color: Colors.white70),
                               ),
                             ),
                             const SizedBox(height: 24),
                             ElevatedButton(
-                              onPressed: () => context.go('/home'),
+                              onPressed: () {
+                                if (_emailController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
+                                  AuthService().register(_emailController.text, _passwordController.text);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text("Account created successfully. Please login.")),
+                                  );
+                                  context.go('/login');
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text("Please fill in all fields.")),
+                                  );
+                                }
+                              },
                               child: const Text("REGISTER"),
                             ),
                             const SizedBox(height: 16),

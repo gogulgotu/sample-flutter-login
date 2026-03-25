@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme/app_theme.dart';
+import '../services/auth_service.dart';
 import 'dart:ui';
 
 class LoginScreen extends StatefulWidget {
@@ -13,6 +14,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   @override
   void initState() {
@@ -25,6 +28,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   @override
   void dispose() {
     _controller.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -107,23 +112,33 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   ),
                             ),
                             const SizedBox(height: 32),
-                            const TextField(
-                              decoration: InputDecoration(
+                            TextField(
+                              controller: _emailController,
+                              decoration: const InputDecoration(
                                 hintText: "Email",
                                 prefixIcon: Icon(Icons.email_outlined, color: Colors.white70),
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const TextField(
+                            TextField(
+                              controller: _passwordController,
                               obscureText: true,
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 hintText: "Password",
                                 prefixIcon: Icon(Icons.lock_outline, color: Colors.white70),
                               ),
                             ),
                             const SizedBox(height: 24),
                             ElevatedButton(
-                              onPressed: () => context.go('/home'),
+                              onPressed: () {
+                                if (AuthService().login(_emailController.text, _passwordController.text)) {
+                                  context.go('/home');
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text("Invalid email or password.")),
+                                  );
+                                }
+                              },
                               child: const Text("LOGIN"),
                             ),
                             const SizedBox(height: 16),
